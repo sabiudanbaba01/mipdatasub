@@ -6,21 +6,34 @@ export const Route = createFileRoute("/login")({ component: Login });
 
 function Login() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) return;
-    localStorage.setItem("auth_user", JSON.stringify({ name: email.split("@")[0] || "John", email }));
+    if (!phone || !password) return;
+    localStorage.setItem("auth_user", JSON.stringify({ name: "John", phone }));
     navigate({ to: "/home" });
   };
 
   return (
-    <AuthShell title="Welcome back 👋" subtitle="Login to continue managing your wallet">
+    <AuthShell title="Welcome back 👋" subtitle="Login with your phone number to continue">
       <form onSubmit={submit} className="space-y-4">
-        <Field label="Email address" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Field label="Password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Field
+          label="Phone number"
+          type="tel"
+          inputMode="tel"
+          placeholder="080 1234 5678"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+        />
+        <Field
+          label="Password"
+          type="password"
+          placeholder="••••••••"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
         <div className="flex justify-end">
           <button type="button" className="text-sm font-medium text-primary">Forgot password?</button>
         </div>
