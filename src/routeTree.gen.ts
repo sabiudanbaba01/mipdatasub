@@ -9,8 +9,68 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as TransactionsRouteImport } from './routes/transactions'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as HomeRouteImport } from './routes/home'
+import { Route as ElectricityRouteImport } from './routes/electricity'
+import { Route as CableTvRouteImport } from './routes/cable-tv'
+import { Route as BuyDataRouteImport } from './routes/buy-data'
+import { Route as BuyAirtimeRouteImport } from './routes/buy-airtime'
 import { Route as IndexRouteImport } from './routes/index'
 
+const WalletRoute = WalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TransactionsRoute = TransactionsRouteImport.update({
+  id: '/transactions',
+  path: '/transactions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ElectricityRoute = ElectricityRouteImport.update({
+  id: '/electricity',
+  path: '/electricity',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CableTvRoute = CableTvRouteImport.update({
+  id: '/cable-tv',
+  path: '/cable-tv',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuyDataRoute = BuyDataRouteImport.update({
+  id: '/buy-data',
+  path: '/buy-data',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuyAirtimeRoute = BuyAirtimeRouteImport.update({
+  id: '/buy-airtime',
+  path: '/buy-airtime',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,28 +79,172 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/buy-airtime': typeof BuyAirtimeRoute
+  '/buy-data': typeof BuyDataRoute
+  '/cable-tv': typeof CableTvRoute
+  '/electricity': typeof ElectricityRoute
+  '/home': typeof HomeRoute
+  '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
+  '/signup': typeof SignupRoute
+  '/transactions': typeof TransactionsRoute
+  '/wallet': typeof WalletRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/buy-airtime': typeof BuyAirtimeRoute
+  '/buy-data': typeof BuyDataRoute
+  '/cable-tv': typeof CableTvRoute
+  '/electricity': typeof ElectricityRoute
+  '/home': typeof HomeRoute
+  '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
+  '/signup': typeof SignupRoute
+  '/transactions': typeof TransactionsRoute
+  '/wallet': typeof WalletRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/buy-airtime': typeof BuyAirtimeRoute
+  '/buy-data': typeof BuyDataRoute
+  '/cable-tv': typeof CableTvRoute
+  '/electricity': typeof ElectricityRoute
+  '/home': typeof HomeRoute
+  '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
+  '/signup': typeof SignupRoute
+  '/transactions': typeof TransactionsRoute
+  '/wallet': typeof WalletRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/buy-airtime'
+    | '/buy-data'
+    | '/cable-tv'
+    | '/electricity'
+    | '/home'
+    | '/login'
+    | '/profile'
+    | '/signup'
+    | '/transactions'
+    | '/wallet'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/buy-airtime'
+    | '/buy-data'
+    | '/cable-tv'
+    | '/electricity'
+    | '/home'
+    | '/login'
+    | '/profile'
+    | '/signup'
+    | '/transactions'
+    | '/wallet'
+  id:
+    | '__root__'
+    | '/'
+    | '/buy-airtime'
+    | '/buy-data'
+    | '/cable-tv'
+    | '/electricity'
+    | '/home'
+    | '/login'
+    | '/profile'
+    | '/signup'
+    | '/transactions'
+    | '/wallet'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BuyAirtimeRoute: typeof BuyAirtimeRoute
+  BuyDataRoute: typeof BuyDataRoute
+  CableTvRoute: typeof CableTvRoute
+  ElectricityRoute: typeof ElectricityRoute
+  HomeRoute: typeof HomeRoute
+  LoginRoute: typeof LoginRoute
+  ProfileRoute: typeof ProfileRoute
+  SignupRoute: typeof SignupRoute
+  TransactionsRoute: typeof TransactionsRoute
+  WalletRoute: typeof WalletRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/wallet': {
+      id: '/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transactions': {
+      id: '/transactions'
+      path: '/transactions'
+      fullPath: '/transactions'
+      preLoaderRoute: typeof TransactionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/electricity': {
+      id: '/electricity'
+      path: '/electricity'
+      fullPath: '/electricity'
+      preLoaderRoute: typeof ElectricityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cable-tv': {
+      id: '/cable-tv'
+      path: '/cable-tv'
+      fullPath: '/cable-tv'
+      preLoaderRoute: typeof CableTvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/buy-data': {
+      id: '/buy-data'
+      path: '/buy-data'
+      fullPath: '/buy-data'
+      preLoaderRoute: typeof BuyDataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/buy-airtime': {
+      id: '/buy-airtime'
+      path: '/buy-airtime'
+      fullPath: '/buy-airtime'
+      preLoaderRoute: typeof BuyAirtimeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -53,17 +257,17 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BuyAirtimeRoute: BuyAirtimeRoute,
+  BuyDataRoute: BuyDataRoute,
+  CableTvRoute: CableTvRoute,
+  ElectricityRoute: ElectricityRoute,
+  HomeRoute: HomeRoute,
+  LoginRoute: LoginRoute,
+  ProfileRoute: ProfileRoute,
+  SignupRoute: SignupRoute,
+  TransactionsRoute: TransactionsRoute,
+  WalletRoute: WalletRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
