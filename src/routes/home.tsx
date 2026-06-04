@@ -87,7 +87,7 @@ function ServiceTile({
   to, tone, icon: Icon, title, desc, iconColor,
 }: { to: string; tone: string; icon: typeof Bell; title: string; desc: string; iconColor: string }) {
   return (
-    <Link to={to} className={`flex flex-col gap-3 rounded-2xl bg-${tone} p-4 transition active:scale-[0.97]`}>
+    <Link to={to} className={`flex flex-col gap-3 rounded-2xl ${tone} p-4 transition active:scale-[0.97]`}>
       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/70">
         <Icon className={`h-5 w-5 ${iconColor}`} />
       </div>
