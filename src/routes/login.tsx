@@ -22,10 +22,12 @@ function Login() {
         <Field
           label="Phone number"
           type="tel"
-          inputMode="tel"
-          placeholder="080 1234 5678"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          maxLength={11}
+          placeholder="08012345678"
           value={phone}
-          onChange={(e) => setPhone(e.target.value)}
+          onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
         />
         <Field
           label="Password"

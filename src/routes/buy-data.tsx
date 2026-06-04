@@ -63,8 +63,11 @@ function BuyData() {
         <div className="mt-2 flex items-center gap-2 rounded-xl border border-border bg-input/40 px-4 py-3">
           <input
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="080 1234 5678"
+            onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={11}
+            placeholder="08012345678"
             className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
           <ContactRound className="h-5 w-5 text-primary" />

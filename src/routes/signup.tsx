@@ -5,6 +5,11 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/signup")({ component: Signup });
 
+const onlyDigits = (v: string, max?: number) => {
+  const d = v.replace(/\D/g, "");
+  return max ? d.slice(0, max) : d;
+};
+
 function Signup() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
@@ -12,12 +17,17 @@ function Signup() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [pin, setPin] = useState("");
   const [referral, setReferral] = useState("");
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !phone || !password) {
       toast.error("Please fill in all required fields");
+      return;
+    }
+    if (phone.length !== 11) {
+      toast.error("Phone number must be 11 digits");
       return;
     }
     if (password.length < 6) {
@@ -28,14 +38,16 @@ function Signup() {
       toast.error("Passwords do not match");
       return;
     }
+    if (pin.length !== 4) {
+      toast.error("Transaction PIN must be 4 digits");
+      return;
+    }
 
-    // Stash pending signup; complete on OTP verify
     sessionStorage.setItem(
       "pending_signup",
-      JSON.stringify({ name, email, phone, password, referral }),
+      JSON.stringify({ name, email, phone, password, pin, referral }),
     );
 
-    // Simulate sending OTP
     const code = Math.floor(1000 + Math.random() * 9000).toString();
     sessionStorage.setItem("pending_otp", code);
     toast.success(`OTP sent to ${phone}`, { description: `Demo code: ${code}` });
@@ -48,9 +60,28 @@ function Signup() {
       <form onSubmit={submit} className="space-y-4">
         <Field label="Full name" placeholder="John Doe" value={name} onChange={(e) => setName(e.target.value)} />
         <Field label="Email address" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Field label="Phone number" type="tel" inputMode="tel" placeholder="080 1234 5678" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <Field
+          label="Phone number"
+          type="tel"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          maxLength={11}
+          placeholder="08012345678"
+          value={phone}
+          onChange={(e) => setPhone(onlyDigits(e.target.value, 11))}
+        />
         <Field label="Password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
         <Field label="Confirm password" type="password" placeholder="••••••••" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        <Field
+          label="Transaction PIN (4 digits)"
+          type="password"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          maxLength={4}
+          placeholder="••••"
+          value={pin}
+          onChange={(e) => setPin(onlyDigits(e.target.value, 4))}
+        />
         <Field label="Referral code (optional)" placeholder="e.g. SWIFT123" value={referral} onChange={(e) => setReferral(e.target.value)} />
         <button type="submit" className="w-full rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition active:scale-[0.98]">
           Continue
