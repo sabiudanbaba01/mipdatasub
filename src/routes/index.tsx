@@ -19,13 +19,7 @@ function Splash() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-brand-navy text-white">
       <div className="flex flex-col items-center gap-4 animate-in fade-in zoom-in duration-700">
-        <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-primary shadow-2xl shadow-primary/40">
-          <svg viewBox="0 0 24 24" fill="none" className="h-10 w-10 text-white">
-            <path d="M3 7l9-4 9 4-9 4-9-4z" fill="currentColor" opacity="0.9"/>
-            <path d="M3 12l9 4 9-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-            <path d="M3 17l9 4 9-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.6"/>
-          </svg>
-        </div>
+        <img src={logo} alt="MIPDATASUB" className="h-24 w-24 rounded-3xl shadow-2xl shadow-primary/40" />
         <h1 className="text-3xl font-bold tracking-tight">MIPDATASUB</h1>
         <p className="text-sm text-white/70">Airtime · Data · Bills</p>
       </div>
