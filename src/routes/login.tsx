@@ -126,7 +126,10 @@ function Login() {
                 {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            <div className="mt-1.5 flex justify-end">
+            <div className="mt-1.5 flex justify-between">
+              {saved ? (
+                <button type="button" onClick={useDifferent} className="text-xs font-semibold text-muted-foreground">Use a different account</button>
+              ) : <span />}
               <button type="button" className="text-xs font-semibold text-primary">Forgot password?</button>
             </div>
           </div>
