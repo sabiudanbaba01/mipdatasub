@@ -55,12 +55,7 @@ function Login() {
           ))}
         </div>
         <div className="relative flex flex-col items-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 backdrop-blur">
-            <svg viewBox="0 0 24 24" className="h-9 w-9 text-white" fill="none">
-              <path d="M12 3l8 16H4L12 3z" fill="currentColor" />
-              <path d="M12 9l3 6h-6l3-6z" fill="oklch(0.65 0.2 250)" />
-            </svg>
-          </div>
+          <img src={logo} alt="MIPDATASUB" className="h-20 w-20 rounded-2xl shadow-xl shadow-primary/40" />
           <h1 className="mt-3 text-3xl font-bold tracking-tight">MIPDATASUB</h1>
           <p className="mt-1 text-sm text-white/70">Data. Airtime. Simplified.</p>
 
