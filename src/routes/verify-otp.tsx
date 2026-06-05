@@ -59,7 +59,7 @@ function VerifyOtp() {
   };
 
   return (
-    <AuthShell title="Verify your number" subtitle={phone ? `Enter the code sent to ${phone}` : "Enter the 4-digit code"}>
+    <AuthShell title="Verify your email" subtitle={email ? `Enter the code sent to ${email}` : "Enter the 4-digit code"}>
       <form onSubmit={verify} className="space-y-6">
         <div className="flex justify-center gap-3">
           {digits.map((d, i) => (
