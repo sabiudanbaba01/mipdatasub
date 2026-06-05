@@ -25,7 +25,7 @@ function Splash() {
             <path d="M3 17l9 4 9-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.6"/>
           </svg>
         </div>
-        <h1 className="text-3xl font-bold tracking-tight">SwiftPay</h1>
+        <h1 className="text-3xl font-bold tracking-tight">MIPDATASUB</h1>
         <p className="text-sm text-white/70">Airtime · Data · Bills</p>
       </div>
       <div className="absolute bottom-12 flex gap-1.5">
