@@ -1,26 +1,47 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eye, EyeOff, User, Lock, Wifi, Phone, Zap, Check } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({ component: Login });
 
+type SavedUser = { name: string; identifier: string };
+
 function Login() {
   const navigate = useNavigate();
+  const [saved, setSaved] = useState<SavedUser | null>(null);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPwd, setShowPwd] = useState(false);
 
+  useEffect(() => {
+    const raw = localStorage.getItem("saved_user");
+    if (raw) {
+      const s = JSON.parse(raw) as SavedUser;
+      setSaved(s);
+      setIdentifier(s.identifier);
+    }
+  }, []);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!identifier || !password) return toast.error("Enter your credentials");
-    const isPhone = /^\d+$/.test(identifier);
-    localStorage.setItem(
-      "auth_user",
-      JSON.stringify({ name: "John", phone: isPhone ? identifier : "", email: isPhone ? "" : identifier }),
-    );
+    const id = saved?.identifier || identifier;
+    if (!id || !password) return toast.error("Enter your credentials");
+    const isPhone = /^\d+$/.test(id);
+    const name = saved?.name || "Sabiu";
+    const user = { name, phone: isPhone ? id : "", email: isPhone ? "" : id };
+    localStorage.setItem("auth_user", JSON.stringify(user));
+    localStorage.setItem("saved_user", JSON.stringify({ name, identifier: id }));
     navigate({ to: "/home" });
   };
+
+  const useDifferent = () => {
+    localStorage.removeItem("saved_user");
+    setSaved(null);
+    setIdentifier("");
+    setPassword("");
+  };
+
 
   return (
     <div className="min-h-screen bg-brand-navy">
