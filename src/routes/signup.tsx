@@ -81,7 +81,7 @@ function Signup() {
     sessionStorage.setItem("pending_signup", JSON.stringify({ name, email, phone, password, pin, referral }));
     const code = Math.floor(1000 + Math.random() * 9000).toString();
     sessionStorage.setItem("pending_otp", code);
-    toast.success(`OTP sent to ${phone}`, { description: `Demo code: ${code}` });
+    toast.success(`OTP sent to ${email}`, { description: `Demo code: ${code}` });
     navigate({ to: "/verify-otp" });
   };
 
