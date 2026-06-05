@@ -87,22 +87,29 @@ function Login() {
 
       {/* Card */}
       <div className="rounded-t-3xl bg-card px-6 pt-8 pb-10">
-        <h2 className="text-center text-2xl font-bold text-foreground">Welcome Back</h2>
-        <p className="mt-1 text-center text-sm text-muted-foreground">Login to continue to your account</p>
+        <h2 className="text-center text-2xl font-bold text-foreground">
+          {saved ? `Welcome back, ${saved.name}` : "Welcome Back"}
+        </h2>
+        <p className="mt-1 text-center text-sm text-muted-foreground">
+          {saved ? "Enter your password to continue" : "Login to continue to your account"}
+        </p>
 
         <form onSubmit={submit} className="mt-6 space-y-4">
-          <div>
-            <label className="mb-1.5 block text-sm font-semibold text-foreground">Email or Phone Number</label>
-            <div className="relative">
-              <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="Enter email or phone number"
-                className="w-full rounded-xl border border-border bg-background px-10 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
-              />
+          {!saved && (
+            <div>
+              <label className="mb-1.5 block text-sm font-semibold text-foreground">Email or Phone Number</label>
+              <div className="relative">
+                <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="Enter email or phone number"
+                  className="w-full rounded-xl border border-border bg-background px-10 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
             </div>
-          </div>
+          )}
+
 
           <div>
             <label className="mb-1.5 block text-sm font-semibold text-foreground">Password</label>
