@@ -16,7 +16,7 @@ function HomePage() {
     else setUser(JSON.parse(raw));
   }, [navigate]);
 
-  const firstName = user?.name?.split(" ")[0] || "John";
+  const firstName = user?.name?.split(" ")[0] || "Sabiu";
 
   return (
     <AppShell>
@@ -24,7 +24,7 @@ function HomePage() {
         <div className="absolute -top-20 -right-10 h-56 w-56 rounded-full bg-primary/30 blur-3xl" />
         <div className="relative z-10 flex items-start justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Hello, {firstName} 👋</h1>
+            <h1 className="text-2xl font-bold">Welcome {firstName} 👋</h1>
             <p className="mt-1 text-sm text-white/70">Welcome back!</p>
           </div>
           <button className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 backdrop-blur">

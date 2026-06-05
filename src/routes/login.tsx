@@ -1,26 +1,47 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eye, EyeOff, User, Lock, Wifi, Phone, Zap, Check } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({ component: Login });
 
+type SavedUser = { name: string; identifier: string };
+
 function Login() {
   const navigate = useNavigate();
+  const [saved, setSaved] = useState<SavedUser | null>(null);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPwd, setShowPwd] = useState(false);
 
+  useEffect(() => {
+    const raw = localStorage.getItem("saved_user");
+    if (raw) {
+      const s = JSON.parse(raw) as SavedUser;
+      setSaved(s);
+      setIdentifier(s.identifier);
+    }
+  }, []);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!identifier || !password) return toast.error("Enter your credentials");
-    const isPhone = /^\d+$/.test(identifier);
-    localStorage.setItem(
-      "auth_user",
-      JSON.stringify({ name: "John", phone: isPhone ? identifier : "", email: isPhone ? "" : identifier }),
-    );
+    const id = saved?.identifier || identifier;
+    if (!id || !password) return toast.error("Enter your credentials");
+    const isPhone = /^\d+$/.test(id);
+    const name = saved?.name || "Sabiu";
+    const user = { name, phone: isPhone ? id : "", email: isPhone ? "" : id };
+    localStorage.setItem("auth_user", JSON.stringify(user));
+    localStorage.setItem("saved_user", JSON.stringify({ name, identifier: id }));
     navigate({ to: "/home" });
   };
+
+  const useDifferent = () => {
+    localStorage.removeItem("saved_user");
+    setSaved(null);
+    setIdentifier("");
+    setPassword("");
+  };
+
 
   return (
     <div className="min-h-screen bg-brand-navy">
@@ -66,22 +87,29 @@ function Login() {
 
       {/* Card */}
       <div className="rounded-t-3xl bg-card px-6 pt-8 pb-10">
-        <h2 className="text-center text-2xl font-bold text-foreground">Welcome Back</h2>
-        <p className="mt-1 text-center text-sm text-muted-foreground">Login to continue to your account</p>
+        <h2 className="text-center text-2xl font-bold text-foreground">
+          {saved ? `Welcome back, ${saved.name}` : "Welcome Back"}
+        </h2>
+        <p className="mt-1 text-center text-sm text-muted-foreground">
+          {saved ? "Enter your password to continue" : "Login to continue to your account"}
+        </p>
 
         <form onSubmit={submit} className="mt-6 space-y-4">
-          <div>
-            <label className="mb-1.5 block text-sm font-semibold text-foreground">Email or Phone Number</label>
-            <div className="relative">
-              <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="Enter email or phone number"
-                className="w-full rounded-xl border border-border bg-background px-10 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
-              />
+          {!saved && (
+            <div>
+              <label className="mb-1.5 block text-sm font-semibold text-foreground">Email or Phone Number</label>
+              <div className="relative">
+                <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="Enter email or phone number"
+                  className="w-full rounded-xl border border-border bg-background px-10 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
             </div>
-          </div>
+          )}
+
 
           <div>
             <label className="mb-1.5 block text-sm font-semibold text-foreground">Password</label>
@@ -98,7 +126,10 @@ function Login() {
                 {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            <div className="mt-1.5 flex justify-end">
+            <div className="mt-1.5 flex justify-between">
+              {saved ? (
+                <button type="button" onClick={useDifferent} className="text-xs font-semibold text-muted-foreground">Use a different account</button>
+              ) : <span />}
               <button type="button" className="text-xs font-semibold text-primary">Forgot password?</button>
             </div>
           </div>

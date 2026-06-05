@@ -12,7 +12,7 @@ function VerifyOtp() {
   const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
 
   const pending = typeof window !== "undefined" ? sessionStorage.getItem("pending_signup") : null;
-  const phone = pending ? (JSON.parse(pending).phone as string) : "";
+  const email = pending ? (JSON.parse(pending).email as string) : "";
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -59,7 +59,7 @@ function VerifyOtp() {
   };
 
   return (
-    <AuthShell title="Verify your number" subtitle={phone ? `Enter the code sent to ${phone}` : "Enter the 4-digit code"}>
+    <AuthShell title="Verify your email" subtitle={email ? `Enter the code sent to ${email}` : "Enter the 4-digit code"}>
       <form onSubmit={verify} className="space-y-6">
         <div className="flex justify-center gap-3">
           {digits.map((d, i) => (
