@@ -12,7 +12,7 @@ function VerifyOtp() {
   const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
 
   const pending = typeof window !== "undefined" ? sessionStorage.getItem("pending_signup") : null;
-  const phone = pending ? (JSON.parse(pending).phone as string) : "";
+  const email = pending ? (JSON.parse(pending).email as string) : "";
 
   useEffect(() => {
     if (resendIn <= 0) return;
