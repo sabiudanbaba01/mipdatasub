@@ -140,15 +140,10 @@ function Login() {
             <div className="h-px flex-1 bg-border" />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            {["G", "", "f"].map((label, i) => (
-              <button key={i} type="button" className="flex h-12 items-center justify-center rounded-xl border border-border bg-background text-lg font-bold transition active:scale-[0.97]">
-                {i === 0 && <span className="text-[oklch(0.6_0.22_30)]">G</span>}
-                {i === 1 && <span></span>}
-                {i === 2 && <span className="text-[oklch(0.55_0.22_265)]">f</span>}
-              </button>
-            ))}
-          </div>
+          <button type="button" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background text-sm font-semibold transition active:scale-[0.97]">
+            <span className="text-[oklch(0.6_0.22_30)] text-lg font-bold">G</span>
+            <span>Continue with Google</span>
+          </button>
 
           <p className="pt-2 text-center text-sm text-muted-foreground">
             Don't have an account?{" "}
