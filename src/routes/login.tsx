@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Eye, EyeOff, User, Lock, Wifi, Phone, Zap, Check } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/logo.png";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/login")({ component: Login });
 
@@ -24,13 +25,17 @@ function Login() {
     }
   }, []);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const id = saved?.identifier || identifier;
+    const id = (saved?.identifier || identifier).trim();
     if (!id || !password) return toast.error("Enter your credentials");
-    const isPhone = /^\d+$/.test(id);
-    const name = saved?.name || "Sabiu";
-    const user = { name, phone: isPhone ? id : "", email: isPhone ? "" : id };
+    const isEmail = id.includes("@");
+    if (!isEmail) return toast.error("Please use your email to sign in");
+    const { data, error } = await supabase.auth.signInWithPassword({ email: id, password });
+    if (error) return toast.error(error.message);
+    const meta = (data.user?.user_metadata ?? {}) as { full_name?: string; phone?: string };
+    const name = saved?.name || meta.full_name || "there";
+    const user = { name, phone: meta.phone || "", email: id };
     localStorage.setItem("auth_user", JSON.stringify(user));
     localStorage.setItem("saved_user", JSON.stringify({ name, identifier: id }));
     navigate({ to: "/home" });
@@ -140,15 +145,10 @@ function Login() {
             <div className="h-px flex-1 bg-border" />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            {["G", "", "f"].map((label, i) => (
-              <button key={i} type="button" className="flex h-12 items-center justify-center rounded-xl border border-border bg-background text-lg font-bold transition active:scale-[0.97]">
-                {i === 0 && <span className="text-[oklch(0.6_0.22_30)]">G</span>}
-                {i === 1 && <span></span>}
-                {i === 2 && <span className="text-[oklch(0.55_0.22_265)]">f</span>}
-              </button>
-            ))}
-          </div>
+          <button type="button" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background text-sm font-semibold transition active:scale-[0.97]">
+            <span className="text-[oklch(0.6_0.22_30)] text-lg font-bold">G</span>
+            <span>Continue with Google</span>
+          </button>
 
           <p className="pt-2 text-center text-sm text-muted-foreground">
             Don't have an account?{" "}

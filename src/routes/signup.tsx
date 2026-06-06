@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, User, Mail, Phone, Lock, Eye, EyeOff, Check } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/signup")({ component: Signup });
 
@@ -69,7 +70,9 @@ function Signup() {
   const [referral, setReferral] = useState("");
   const [agree, setAgree] = useState(true);
 
-  const submit = (e: React.FormEvent) => {
+  const [loading, setLoading] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !email || !phone || !password) return toast.error("Please fill all required fields");
     if (phone.length !== 11) return toast.error("Phone number must be 11 digits");
@@ -78,10 +81,20 @@ function Signup() {
     if (pin.length !== 4) return toast.error("Transaction PIN must be 4 digits");
     if (!agree) return toast.error("Please accept the Terms & Privacy Policy");
 
+    setLoading(true);
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: name, phone, pin, referral },
+        emailRedirectTo: `${window.location.origin}/home`,
+      },
+    });
+    setLoading(false);
+    if (error) return toast.error(error.message);
+
     sessionStorage.setItem("pending_signup", JSON.stringify({ name, email, phone, password, pin, referral }));
-    const code = Math.floor(1000 + Math.random() * 9000).toString();
-    sessionStorage.setItem("pending_otp", code);
-    toast.success(`OTP sent to ${email}`, { description: `Demo code: ${code}` });
+    toast.success(`OTP sent to ${email}`);
     navigate({ to: "/verify-otp" });
   };
 
