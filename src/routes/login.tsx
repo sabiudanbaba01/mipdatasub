@@ -25,13 +25,17 @@ function Login() {
     }
   }, []);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const id = saved?.identifier || identifier;
+    const id = (saved?.identifier || identifier).trim();
     if (!id || !password) return toast.error("Enter your credentials");
-    const isPhone = /^\d+$/.test(id);
-    const name = saved?.name || "Sabiu";
-    const user = { name, phone: isPhone ? id : "", email: isPhone ? "" : id };
+    const isEmail = id.includes("@");
+    if (!isEmail) return toast.error("Please use your email to sign in");
+    const { data, error } = await supabase.auth.signInWithPassword({ email: id, password });
+    if (error) return toast.error(error.message);
+    const meta = (data.user?.user_metadata ?? {}) as { full_name?: string; phone?: string };
+    const name = saved?.name || meta.full_name || "there";
+    const user = { name, phone: meta.phone || "", email: id };
     localStorage.setItem("auth_user", JSON.stringify(user));
     localStorage.setItem("saved_user", JSON.stringify({ name, identifier: id }));
     navigate({ to: "/home" });
