@@ -1,10 +1,9 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, Receipt, User, Settings } from "lucide-react";
+import { Home, Receipt, User } from "lucide-react";
 
 const TABS = [
   { to: "/home", icon: Home, label: "Home" },
   { to: "/transactions", icon: Receipt, label: "Activity" },
-  { to: "/settings", icon: Settings, label: "Settings" },
   { to: "/profile", icon: User, label: "Profile" },
 ] as const;
 
