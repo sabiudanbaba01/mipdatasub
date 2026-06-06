@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChevronRight, Lock, KeyRound, Shield, Bell, HelpCircle, ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
