@@ -20,7 +20,13 @@ import { Route as ElectricityRouteImport } from './routes/electricity'
 import { Route as CableTvRouteImport } from './routes/cable-tv'
 import { Route as BuyDataRouteImport } from './routes/buy-data'
 import { Route as BuyAirtimeRouteImport } from './routes/buy-airtime'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminTransactionsRouteImport } from './routes/admin.transactions'
+import { Route as AdminPricingRouteImport } from './routes/admin.pricing'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
 
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
@@ -77,14 +83,45 @@ const BuyAirtimeRoute = BuyAirtimeRouteImport.update({
   path: '/buy-airtime',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTransactionsRoute = AdminTransactionsRouteImport.update({
+  id: '/transactions',
+  path: '/transactions',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPricingRoute = AdminPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/buy-airtime': typeof BuyAirtimeRoute
   '/buy-data': typeof BuyDataRoute
   '/cable-tv': typeof CableTvRoute
@@ -96,6 +133,11 @@ export interface FileRoutesByFullPath {
   '/transactions': typeof TransactionsRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/wallet': typeof WalletRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/pricing': typeof AdminPricingRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -110,10 +152,16 @@ export interface FileRoutesByTo {
   '/transactions': typeof TransactionsRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/wallet': typeof WalletRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/pricing': typeof AdminPricingRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/buy-airtime': typeof BuyAirtimeRoute
   '/buy-data': typeof BuyDataRoute
   '/cable-tv': typeof CableTvRoute
@@ -125,11 +173,17 @@ export interface FileRoutesById {
   '/transactions': typeof TransactionsRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/wallet': typeof WalletRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/pricing': typeof AdminPricingRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/buy-airtime'
     | '/buy-data'
     | '/cable-tv'
@@ -141,6 +195,11 @@ export interface FileRouteTypes {
     | '/transactions'
     | '/verify-otp'
     | '/wallet'
+    | '/admin/login'
+    | '/admin/pricing'
+    | '/admin/transactions'
+    | '/admin/users'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -155,9 +214,15 @@ export interface FileRouteTypes {
     | '/transactions'
     | '/verify-otp'
     | '/wallet'
+    | '/admin/login'
+    | '/admin/pricing'
+    | '/admin/transactions'
+    | '/admin/users'
+    | '/admin'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/buy-airtime'
     | '/buy-data'
     | '/cable-tv'
@@ -169,10 +234,16 @@ export interface FileRouteTypes {
     | '/transactions'
     | '/verify-otp'
     | '/wallet'
+    | '/admin/login'
+    | '/admin/pricing'
+    | '/admin/transactions'
+    | '/admin/users'
+    | '/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   BuyAirtimeRoute: typeof BuyAirtimeRoute
   BuyDataRoute: typeof BuyDataRoute
   CableTvRoute: typeof CableTvRoute
@@ -265,6 +336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BuyAirtimeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -272,11 +350,65 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/transactions': {
+      id: '/admin/transactions'
+      path: '/transactions'
+      fullPath: '/admin/transactions'
+      preLoaderRoute: typeof AdminTransactionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/pricing': {
+      id: '/admin/pricing'
+      path: '/pricing'
+      fullPath: '/admin/pricing'
+      preLoaderRoute: typeof AdminPricingRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminLoginRoute: typeof AdminLoginRoute
+  AdminPricingRoute: typeof AdminPricingRoute
+  AdminTransactionsRoute: typeof AdminTransactionsRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminLoginRoute: AdminLoginRoute,
+  AdminPricingRoute: AdminPricingRoute,
+  AdminTransactionsRoute: AdminTransactionsRoute,
+  AdminUsersRoute: AdminUsersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   BuyAirtimeRoute: BuyAirtimeRoute,
   BuyDataRoute: BuyDataRoute,
   CableTvRoute: CableTvRoute,
@@ -292,13 +424,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
