@@ -22,6 +22,7 @@ import { Route as BuyDataRouteImport } from './routes/buy-data'
 import { Route as BuyAirtimeRouteImport } from './routes/buy-airtime'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
 
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
@@ -88,10 +89,15 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/buy-airtime': typeof BuyAirtimeRoute
   '/buy-data': typeof BuyDataRoute
   '/cable-tv': typeof CableTvRoute
@@ -103,10 +109,11 @@ export interface FileRoutesByFullPath {
   '/transactions': typeof TransactionsRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/wallet': typeof WalletRoute
+  '/admin/login': typeof AdminLoginRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/buy-airtime': typeof BuyAirtimeRoute
   '/buy-data': typeof BuyDataRoute
   '/cable-tv': typeof CableTvRoute
@@ -118,11 +125,12 @@ export interface FileRoutesByTo {
   '/transactions': typeof TransactionsRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/wallet': typeof WalletRoute
+  '/admin/login': typeof AdminLoginRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/buy-airtime': typeof BuyAirtimeRoute
   '/buy-data': typeof BuyDataRoute
   '/cable-tv': typeof CableTvRoute
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/transactions': typeof TransactionsRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/wallet': typeof WalletRoute
+  '/admin/login': typeof AdminLoginRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/transactions'
     | '/verify-otp'
     | '/wallet'
+    | '/admin/login'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/transactions'
     | '/verify-otp'
     | '/wallet'
+    | '/admin/login'
   id:
     | '__root__'
     | '/'
@@ -181,11 +192,12 @@ export interface FileRouteTypes {
     | '/transactions'
     | '/verify-otp'
     | '/wallet'
+    | '/admin/login'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   BuyAirtimeRoute: typeof BuyAirtimeRoute
   BuyDataRoute: typeof BuyDataRoute
   CableTvRoute: typeof CableTvRoute
@@ -292,12 +304,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminLoginRoute: typeof AdminLoginRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminLoginRoute: AdminLoginRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   BuyAirtimeRoute: BuyAirtimeRoute,
   BuyDataRoute: BuyDataRoute,
   CableTvRoute: CableTvRoute,
@@ -313,3 +342,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
