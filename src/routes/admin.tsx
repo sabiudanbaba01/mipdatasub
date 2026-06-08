@@ -122,6 +122,3 @@ function AdminLayout() {
   );
 }
 
-export function useAdminQuery<T>(key: any[], fn: () => Promise<T>) {
-  return useQuery({ queryKey: key, queryFn: fn });
-}
