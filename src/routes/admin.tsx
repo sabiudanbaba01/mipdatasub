@@ -7,12 +7,12 @@ import { getMyRole } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/admin")({ component: AdminLayout });
 
-const NAV = [
+const NAV: { to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean }[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/admin/users", label: "Users", icon: Users },
   { to: "/admin/transactions", label: "Transactions", icon: Receipt },
   { to: "/admin/pricing", label: "Pricing", icon: Tags },
-] as const;
+];
 
 function AdminLayout() {
   const navigate = useNavigate();
