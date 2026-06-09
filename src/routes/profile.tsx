@@ -223,28 +223,34 @@ function ChangePin({ onDone }: { onDone: () => void }) {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const setPinFn = useServerFn(setPin);
+  const walletFn = useServerFn(getMyWallet);
+  const { data: wallet } = useQuery({ queryKey: ["wallet"], queryFn: () => walletFn() });
+  const hasPin = !!wallet?.hasPin;
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const raw = localStorage.getItem("auth_user");
-    if (!raw) return toast.error("Not signed in");
-    const user = JSON.parse(raw);
-    const stored = localStorage.getItem("user_pin") || user.pin || "";
-    if (stored && stored !== current) return toast.error("Current PIN is incorrect");
     if (!/^\d{4}$/.test(next)) return toast.error("PIN must be 4 digits");
     if (next !== confirm) return toast.error("PINs don't match");
-    localStorage.setItem("user_pin", next);
-    localStorage.setItem("auth_user", JSON.stringify({ ...user, pin: next }));
-    toast.success("Transaction PIN updated");
-    onDone();
+    if (hasPin && !/^\d{4}$/.test(current)) return toast.error("Enter your current PIN");
+    setBusy(true);
+    try {
+      await setPinFn({ data: { newPin: next, ...(hasPin ? { currentPin: current } : {}) } });
+      toast.success(hasPin ? "Transaction PIN updated" : "Transaction PIN set");
+      onDone();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update PIN");
+    } finally { setBusy(false); }
   };
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <PinField label="Current PIN" value={current} onChange={setCurrent} />
+      {hasPin && <PinField label="Current PIN" value={current} onChange={setCurrent} />}
+      {!hasPin && <p className="text-sm text-muted-foreground">Create a 4-digit PIN to secure transactions.</p>}
       <PinField label="New PIN" value={next} onChange={setNext} />
       <PinField label="Confirm New PIN" value={confirm} onChange={setConfirm} />
-      <Submit type="submit">Update PIN</Submit>
+      <Submit type="submit" disabled={busy}>{busy ? "Saving…" : hasPin ? "Update PIN" : "Set PIN"}</Submit>
     </form>
   );
 }
@@ -253,21 +259,21 @@ function ResetPin({ onDone }: { onDone: () => void }) {
   const [password, setPassword] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const setPinFn = useServerFn(setPin);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^\d{4}$/.test(next)) return toast.error("PIN must be 4 digits");
     if (next !== confirm) return toast.error("PINs don't match");
-    const raw = localStorage.getItem("auth_user");
-    const email = raw ? (JSON.parse(raw).email as string) : "";
-    if (!email) return toast.error("Not signed in");
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return toast.error("Password is incorrect");
-    const user = JSON.parse(raw!);
-    localStorage.setItem("user_pin", next);
-    localStorage.setItem("auth_user", JSON.stringify({ ...user, pin: next }));
-    toast.success("Transaction PIN reset");
-    onDone();
+    setBusy(true);
+    try {
+      await setPinFn({ data: { newPin: next, password } });
+      toast.success("Transaction PIN reset");
+      onDone();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to reset PIN");
+    } finally { setBusy(false); }
   };
 
   return (
@@ -276,7 +282,7 @@ function ResetPin({ onDone }: { onDone: () => void }) {
       <Field label="Account Password" value={password} onChange={setPassword} />
       <PinField label="New PIN" value={next} onChange={setNext} />
       <PinField label="Confirm New PIN" value={confirm} onChange={setConfirm} />
-      <Submit type="submit">Reset PIN</Submit>
+      <Submit type="submit" disabled={busy}>{busy ? "Saving…" : "Reset PIN"}</Submit>
     </form>
   );
 }
