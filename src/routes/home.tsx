@@ -1,7 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Bell, Eye, EyeOff, Plus, History, Smartphone, Wifi, Tv, Lightbulb, Gift } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { Bell, Eye, EyeOff, Plus, Send, Smartphone, Wifi, Tv, Lightbulb, Gift } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { getMyWallet } from "@/lib/wallet.functions";
 
 export const Route = createFileRoute("/home")({ component: HomePage });
 
@@ -9,6 +12,8 @@ function HomePage() {
   const navigate = useNavigate();
   const [user, setUser] = useState<{ name: string } | null>(null);
   const [hidden, setHidden] = useState(false);
+  const walletFn = useServerFn(getMyWallet);
+  const { data: wallet } = useQuery({ queryKey: ["wallet"], queryFn: () => walletFn() });
 
   useEffect(() => {
     const raw = localStorage.getItem("auth_user");
@@ -16,7 +21,7 @@ function HomePage() {
     else setUser(JSON.parse(raw));
   }, [navigate]);
 
-  const firstName = user?.name?.split(" ")[0] || "Sabiu";
+  const firstName = (wallet?.name || user?.name || "there").split(" ")[0];
 
   return (
     <AppShell>
@@ -37,7 +42,7 @@ function HomePage() {
             <div>
               <p className="text-xs font-medium text-white/80">Wallet Balance</p>
               <p className="mt-1 text-3xl font-bold tracking-tight">
-                {hidden ? "₦ ••••••" : "₦25,680.00"}
+                {hidden ? "₦ ••••••" : `₦${(wallet?.balance ?? 0).toLocaleString()}`}
               </p>
             </div>
             <button onClick={() => setHidden((h) => !h)} className="text-white/90">
@@ -45,12 +50,12 @@ function HomePage() {
             </button>
           </div>
           <div className="mt-5 flex gap-3">
-            <button className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/15 py-2.5 text-sm font-medium backdrop-blur transition active:scale-95">
-              <Plus className="h-4 w-4" /> Fund Wallet
-            </button>
-            <button className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/15 py-2.5 text-sm font-medium backdrop-blur transition active:scale-95">
-              <History className="h-4 w-4" /> Transaction History
-            </button>
+            <Link to="/wallet" className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/15 py-2.5 text-sm font-medium backdrop-blur transition active:scale-95">
+              <Plus className="h-4 w-4" /> Fund
+            </Link>
+            <Link to="/transfer" className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/15 py-2.5 text-sm font-medium backdrop-blur transition active:scale-95">
+              <Send className="h-4 w-4" /> Send
+            </Link>
           </div>
         </div>
       </header>

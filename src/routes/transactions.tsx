@@ -1,63 +1,54 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Wifi, Phone, Wallet, SlidersHorizontal } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { Wifi, Phone, Wallet, Send, ArrowDownLeft, Receipt as ReceiptIcon } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { listMyTransactions } from "@/lib/wallet.functions";
 
 export const Route = createFileRoute("/transactions")({ component: Transactions });
 
-const tabs = ["All", "Airtime", "Data", "Wallet", "Other"] as const;
+const tabs = ["All", "Airtime", "Data", "Wallet", "Transfers"] as const;
 
-type Tx = {
-  id: string;
-  type: "data" | "airtime" | "wallet";
-  title: string;
-  sub: string;
-  amount: string;
-  time: string;
-  positive?: boolean;
-  day: "Today" | "Yesterday";
+const iconFor = (type: string) => {
+  switch (type) {
+    case "data": return { Icon: Wifi, bg: "bg-emerald-50", color: "text-emerald-600" };
+    case "airtime": return { Icon: Phone, bg: "bg-red-50", color: "text-red-500" };
+    case "wallet_funding": return { Icon: Wallet, bg: "bg-emerald-50", color: "text-emerald-600" };
+    case "transfer_out": return { Icon: Send, bg: "bg-blue-50", color: "text-blue-600" };
+    case "transfer_in": return { Icon: ArrowDownLeft, bg: "bg-emerald-50", color: "text-emerald-600" };
+    default: return { Icon: ReceiptIcon, bg: "bg-muted", color: "text-muted-foreground" };
+  }
 };
 
-const txs: Tx[] = [
-  { id: "1", type: "data", title: "Data Purchase", sub: "MTN – 1GB", amount: "- ₦200.00", time: "10:24 AM", day: "Today" },
-  { id: "2", type: "airtime", title: "Airtime Purchase", sub: "Airtel - 08012345678", amount: "- ₦100.00", time: "09:15 AM", day: "Today" },
-  { id: "3", type: "wallet", title: "Wallet Funding", sub: "Paystack", amount: "+ ₦5,000.00", time: "08:40 AM", positive: true, day: "Today" },
-  { id: "4", type: "data", title: "Data Purchase", sub: "Glo – 2GB", amount: "- ₦500.00", time: "06:30 PM", day: "Yesterday" },
-  { id: "5", type: "airtime", title: "Airtime Purchase", sub: "MTN - 08123456789", amount: "- ₦200.00", time: "05:20 PM", day: "Yesterday" },
-];
-
-const icons = {
-  data: { Icon: Wifi, bg: "bg-emerald-50", color: "text-emerald-600" },
-  airtime: { Icon: Phone, bg: "bg-red-50", color: "text-red-500" },
-  wallet: { Icon: Wallet, bg: "bg-emerald-50", color: "text-emerald-600" },
-} as const;
+const titleFor = (type: string) =>
+  ({
+    data: "Data Purchase",
+    airtime: "Airtime Purchase",
+    wallet_funding: "Wallet Funding",
+    transfer_out: "Money Sent",
+    transfer_in: "Money Received",
+  } as Record<string, string>)[type] || type;
 
 function Transactions() {
   const [tab, setTab] = useState<(typeof tabs)[number]>("All");
+  const fn = useServerFn(listMyTransactions);
+  const { data, isLoading } = useQuery({ queryKey: ["transactions"], queryFn: () => fn() });
+  const txs = data?.transactions ?? [];
 
-  const filtered = txs.filter((t) => {
+  const filtered = txs.filter((t: any) => {
     if (tab === "All") return true;
     if (tab === "Airtime") return t.type === "airtime";
     if (tab === "Data") return t.type === "data";
-    if (tab === "Wallet") return t.type === "wallet";
+    if (tab === "Wallet") return t.type === "wallet_funding";
+    if (tab === "Transfers") return t.type === "transfer_in" || t.type === "transfer_out";
     return false;
   });
-
-  const grouped = filtered.reduce<Record<string, Tx[]>>((acc, t) => {
-    (acc[t.day] ||= []).push(t);
-    return acc;
-  }, {});
 
   return (
     <AppShell>
       <header className="px-5 pt-12 pb-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Transactions</h1>
-          <button className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-muted">
-            <SlidersHorizontal className="h-5 w-5" />
-          </button>
-        </div>
-
+        <h1 className="text-2xl font-bold">Transactions</h1>
         <div className="mt-4 flex gap-2 overflow-x-auto">
           {tabs.map((t) => {
             const active = tab === t;
@@ -75,31 +66,39 @@ function Transactions() {
       </header>
 
       <div className="px-5">
-        {Object.entries(grouped).map(([day, list]) => (
-          <div key={day} className="mb-6">
-            <p className="mb-2 text-sm font-semibold text-muted-foreground">{day}</p>
-            <div className="space-y-2">
-              {list.map((t) => {
-                const meta = icons[t.type];
-                return (
-                  <div key={t.id} className="flex items-center gap-3 rounded-xl bg-card p-3">
-                    <div className={`flex h-10 w-10 items-center justify-center rounded-full ${meta.bg}`}>
-                      <meta.Icon className={`h-5 w-5 ${meta.color}`} />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold">{t.title}</p>
-                      <p className="text-xs text-muted-foreground">{t.sub}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className={`text-sm font-bold ${t.positive ? "text-emerald-600" : "text-foreground"}`}>{t.amount}</p>
-                      <p className="text-xs text-muted-foreground">{t.time}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+        {isLoading && <p className="py-10 text-center text-sm text-muted-foreground">Loading…</p>}
+        {!isLoading && filtered.length === 0 && (
+          <p className="py-10 text-center text-sm text-muted-foreground">No transactions yet</p>
+        )}
+        <div className="space-y-2">
+          {filtered.map((t: any) => {
+            const meta = iconFor(t.type);
+            const positive = t.type === "transfer_in" || t.type === "wallet_funding";
+            const amt = Number(t.amount).toLocaleString();
+            return (
+              <Link
+                key={t.id}
+                to="/receipt/$id"
+                params={{ id: t.id }}
+                className="flex items-center gap-3 rounded-xl bg-card p-3 transition active:scale-[0.98]"
+              >
+                <div className={`flex h-10 w-10 items-center justify-center rounded-full ${meta.bg}`}>
+                  <meta.Icon className={`h-5 w-5 ${meta.color}`} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold">{titleFor(t.type)}</p>
+                  <p className="truncate text-xs text-muted-foreground">{t.reference}</p>
+                </div>
+                <div className="text-right">
+                  <p className={`text-sm font-bold ${positive ? "text-emerald-600" : "text-foreground"}`}>
+                    {positive ? "+" : "-"} ₦{amt}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{new Date(t.created_at).toLocaleDateString()}</p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </AppShell>
   );
