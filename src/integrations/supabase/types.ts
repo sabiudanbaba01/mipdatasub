@@ -21,8 +21,10 @@ export type Database = {
           full_name: string | null
           id: string
           phone: string | null
+          pin_hash: string | null
           status: string
           updated_at: string
+          wallet_balance: number
         }
         Insert: {
           created_at?: string
@@ -30,8 +32,10 @@ export type Database = {
           full_name?: string | null
           id: string
           phone?: string | null
+          pin_hash?: string | null
           status?: string
           updated_at?: string
+          wallet_balance?: number
         }
         Update: {
           created_at?: string
@@ -39,8 +43,10 @@ export type Database = {
           full_name?: string | null
           id?: string
           phone?: string | null
+          pin_hash?: string | null
           status?: string
           updated_at?: string
+          wallet_balance?: number
         }
         Relationships: []
       }
@@ -151,6 +157,36 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      wallet_credit: {
+        Args: {
+          _amount: number
+          _meta: Json
+          _ref: string
+          _type: string
+          _user: string
+        }
+        Returns: string
+      }
+      wallet_debit: {
+        Args: {
+          _amount: number
+          _meta: Json
+          _ref: string
+          _type: string
+          _user: string
+        }
+        Returns: string
+      }
+      wallet_transfer: {
+        Args: {
+          _amount: number
+          _from: string
+          _note: string
+          _ref: string
+          _to: string
+        }
+        Returns: Json
       }
     }
     Enums: {
