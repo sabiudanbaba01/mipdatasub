@@ -25,19 +25,35 @@ function Login() {
     }
   }, []);
 
+  const [loading, setLoading] = useState(false);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const id = (saved?.identifier || identifier).trim();
-    if (!id || !password) return toast.error("Enter your credentials");
+    if (!id || !password) return toast.error("Please enter your email and password");
     const isEmail = id.includes("@");
-    if (!isEmail) return toast.error("Please use your email to sign in");
+    if (!isEmail) return toast.error("Please use your email address to sign in");
+    if (password.length < 6) return toast.error("Password must be at least 6 characters");
+
+    setLoading(true);
     const { data, error } = await supabase.auth.signInWithPassword({ email: id, password });
-    if (error) return toast.error(error.message);
+    setLoading(false);
+    if (error) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes("invalid login") || msg.includes("invalid credentials"))
+        return toast.error("Incorrect email or password");
+      if (msg.includes("email not confirmed"))
+        return toast.error("Please verify your email before logging in");
+      if (msg.includes("too many"))
+        return toast.error("Too many attempts. Please wait a moment and try again");
+      return toast.error(error.message);
+    }
     const meta = (data.user?.user_metadata ?? {}) as { full_name?: string; phone?: string };
     const name = saved?.name || meta.full_name || "there";
     const user = { name, phone: meta.phone || "", email: id };
     localStorage.setItem("auth_user", JSON.stringify(user));
     localStorage.setItem("saved_user", JSON.stringify({ name, identifier: id }));
+    toast.success(`Welcome back, ${name}!`);
     navigate({ to: "/home" });
   };
 
@@ -135,8 +151,8 @@ function Login() {
             </div>
           </div>
 
-          <button type="submit" className="w-full rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition active:scale-[0.98]">
-            Login
+          <button type="submit" disabled={loading} className="w-full rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition active:scale-[0.98] disabled:opacity-60">
+            {loading ? "Logging in..." : "Login"}
           </button>
 
           <div className="flex items-center gap-3">
