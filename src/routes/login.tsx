@@ -151,8 +151,8 @@ function Login() {
             </div>
           </div>
 
-          <button type="submit" className="w-full rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition active:scale-[0.98]">
-            Login
+          <button type="submit" disabled={loading} className="w-full rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition active:scale-[0.98] disabled:opacity-60">
+            {loading ? "Logging in..." : "Login"}
           </button>
 
           <div className="flex items-center gap-3">
