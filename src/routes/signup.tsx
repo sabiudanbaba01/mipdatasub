@@ -82,7 +82,7 @@ function Signup() {
     if (!agree) return toast.error("Please accept the Terms & Privacy Policy");
 
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -93,9 +93,17 @@ function Signup() {
     setLoading(false);
     if (error) return toast.error(error.message);
 
-    sessionStorage.setItem("pending_signup", JSON.stringify({ name, email, phone, password, pin, referral }));
-    toast.success(`OTP sent to ${email}`);
-    navigate({ to: "/verify-otp" });
+    // Auto-confirm is enabled → user is signed in immediately
+    if (data.session) {
+      localStorage.setItem("auth_user", JSON.stringify({ name, email, phone }));
+      localStorage.setItem("saved_user", JSON.stringify({ name, identifier: email }));
+      toast.success("Account created");
+      navigate({ to: "/home" });
+    } else {
+      sessionStorage.setItem("pending_signup", JSON.stringify({ name, email, phone, password, pin, referral }));
+      toast.success(`OTP sent to ${email}`);
+      navigate({ to: "/verify-otp" });
+    }
   };
 
   return (
