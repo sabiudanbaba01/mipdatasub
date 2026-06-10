@@ -169,8 +169,8 @@ function Signup() {
           </span>
         </label>
 
-        <button type="submit" className="w-full rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition active:scale-[0.98]">
-          Create Account
+        <button type="submit" disabled={loading} className="w-full rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition active:scale-[0.98] disabled:opacity-60">
+          {loading ? "Creating account..." : "Create Account"}
         </button>
 
         <p className="text-center text-sm text-muted-foreground">
