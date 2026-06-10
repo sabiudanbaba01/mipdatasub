@@ -1,15 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Users, Receipt, TrendingUp, AlertCircle, CheckCircle2, Clock } from "lucide-react";
 import { getDashboardStats } from "@/lib/admin.functions";
+import { supabase } from "@/integrations/supabase/client";
 
-export const Route = createFileRoute("/admin/")({ component: Dashboard });
+export const Route = createFileRoute("/admin/")({ component: Dashboard, ssr: false });
 
 const fmtNaira = (n: number) =>
   new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(n);
 
 function Dashboard() {
-  const { data, isLoading } = useQuery({ queryKey: ["admin", "dashboard"], queryFn: () => getDashboardStats() });
+  const [hasSession, setHasSession] = useState(false);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setHasSession(!!data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setHasSession(!!s));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin", "dashboard"],
+    queryFn: () => getDashboardStats(),
+    enabled: hasSession,
+  });
 
   if (isLoading || !data) {
     return <div className="grid gap-4 md:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => (
