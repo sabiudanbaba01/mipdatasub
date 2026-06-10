@@ -74,9 +74,10 @@ function Signup() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !phone || !password) return toast.error("Please fill all required fields");
+    if (!name.trim()) return toast.error("Please enter your full name");
+    if (!email.trim() || !/^\S+@\S+\.\S+$/.test(email)) return toast.error("Please enter a valid email address");
     if (phone.length !== 11) return toast.error("Phone number must be 11 digits");
-    if (password.length < 6 || !/\d/.test(password)) return toast.error("Password: min 6 chars with a number");
+    if (password.length < 6 || !/\d/.test(password)) return toast.error("Password must be at least 6 characters and include a number");
     if (password !== confirm) return toast.error("Passwords do not match");
     if (pin.length !== 4) return toast.error("Transaction PIN must be 4 digits");
     if (!agree) return toast.error("Please accept the Terms & Privacy Policy");
@@ -91,17 +92,28 @@ function Signup() {
       },
     });
     setLoading(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes("already") || msg.includes("registered") || msg.includes("exists"))
+        return toast.error("An account with this email already exists. Please log in instead.");
+      if (msg.includes("password"))
+        return toast.error("Password is too weak. Try a stronger one.");
+      if (msg.includes("invalid") && msg.includes("email"))
+        return toast.error("That email address looks invalid");
+      if (msg.includes("rate") || msg.includes("too many"))
+        return toast.error("Too many attempts. Please wait a moment and try again");
+      return toast.error(error.message);
+    }
 
     // Auto-confirm is enabled → user is signed in immediately
     if (data.session) {
       localStorage.setItem("auth_user", JSON.stringify({ name, email, phone }));
       localStorage.setItem("saved_user", JSON.stringify({ name, identifier: email }));
-      toast.success("Account created");
+      toast.success(`Welcome, ${name}! Your account is ready.`);
       navigate({ to: "/home" });
     } else {
       sessionStorage.setItem("pending_signup", JSON.stringify({ name, email, phone, password, pin, referral }));
-      toast.success(`OTP sent to ${email}`);
+      toast.success(`We sent a verification code to ${email}`);
       navigate({ to: "/verify-otp" });
     }
   };
