@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as VerifyOtpRouteImport } from './routes/verify-otp'
+import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as TransferRouteImport } from './routes/transfer'
 import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as SignupRouteImport } from './routes/signup'
@@ -38,6 +39,11 @@ const WalletRoute = WalletRouteImport.update({
 const VerifyOtpRoute = VerifyOtpRouteImport.update({
   id: '/verify-otp',
   path: '/verify-otp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyRoute = VerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TransferRoute = TransferRouteImport.update({
@@ -144,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/transactions': typeof TransactionsRoute
   '/transfer': typeof TransferRoute
+  '/verify': typeof VerifyRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/wallet': typeof WalletRoute
   '/admin/login': typeof AdminLoginRoute
@@ -165,6 +172,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/transactions': typeof TransactionsRoute
   '/transfer': typeof TransferRoute
+  '/verify': typeof VerifyRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/wallet': typeof WalletRoute
   '/admin/login': typeof AdminLoginRoute
@@ -188,6 +196,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/transactions': typeof TransactionsRoute
   '/transfer': typeof TransferRoute
+  '/verify': typeof VerifyRoute
   '/verify-otp': typeof VerifyOtpRoute
   '/wallet': typeof WalletRoute
   '/admin/login': typeof AdminLoginRoute
@@ -212,6 +221,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/transactions'
     | '/transfer'
+    | '/verify'
     | '/verify-otp'
     | '/wallet'
     | '/admin/login'
@@ -233,6 +243,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/transactions'
     | '/transfer'
+    | '/verify'
     | '/verify-otp'
     | '/wallet'
     | '/admin/login'
@@ -255,6 +266,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/transactions'
     | '/transfer'
+    | '/verify'
     | '/verify-otp'
     | '/wallet'
     | '/admin/login'
@@ -278,6 +290,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   TransactionsRoute: typeof TransactionsRoute
   TransferRoute: typeof TransferRoute
+  VerifyRoute: typeof VerifyRoute
   VerifyOtpRoute: typeof VerifyOtpRoute
   WalletRoute: typeof WalletRoute
   ReceiptIdRoute: typeof ReceiptIdRoute
@@ -297,6 +310,13 @@ declare module '@tanstack/react-router' {
       path: '/verify-otp'
       fullPath: '/verify-otp'
       preLoaderRoute: typeof VerifyOtpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify': {
+      id: '/verify'
+      path: '/verify'
+      fullPath: '/verify'
+      preLoaderRoute: typeof VerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/transfer': {
@@ -459,6 +479,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   TransactionsRoute: TransactionsRoute,
   TransferRoute: TransferRoute,
+  VerifyRoute: VerifyRoute,
   VerifyOtpRoute: VerifyOtpRoute,
   WalletRoute: WalletRoute,
   ReceiptIdRoute: ReceiptIdRoute,
