@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Eye, EyeOff, Plus, Send, Smartphone, Wifi, Tv, Lightbulb, Gift } from "lucide-react";
+import { BadgeCheck, Bell, Eye, EyeOff, Plus, Send, Smartphone, Wifi, Tv, Lightbulb, Gift } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { getMyWallet } from "@/lib/wallet.functions";
 
