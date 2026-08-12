@@ -28,7 +28,7 @@ function AdminLayout() {
     (async () => {
       const { data } = await supabase.auth.getSession();
       if (!data.session) {
-        navigate({ to: "/admin/login" });
+        navigate({ to: "/admin/login", search: {} as any });
         return;
       }
       try {
@@ -40,7 +40,7 @@ function AdminLayout() {
         }
         setReady(true);
       } catch {
-        navigate({ to: "/admin/login" });
+        navigate({ to: "/admin/login", search: {} as any });
       }
     })();
     return () => { cancelled = true; };
@@ -94,7 +94,7 @@ function AdminLayout() {
           <button
             onClick={async () => {
               await supabase.auth.signOut();
-              navigate({ to: "/admin/login" });
+              navigate({ to: "/admin/login", search: {} as any });
             }}
             className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
           >

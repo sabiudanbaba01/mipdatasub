@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Eye, EyeOff, Plus, Send, Smartphone, Wifi, Tv, Lightbulb, Gift } from "lucide-react";
+import { BadgeCheck, Bell, Eye, EyeOff, Plus, Send, Smartphone, Wifi, Tv, Lightbulb, Gift } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { getMyWallet } from "@/lib/wallet.functions";
 
@@ -67,6 +67,7 @@ function HomePage() {
           <ServiceTile to="/buy-data" tone="bg-tile-green" icon={Wifi} title="Data" desc="Buy data bundles instantly" iconColor="text-emerald-600" />
           <ServiceTile to="/cable-tv" tone="bg-tile-purple" icon={Tv} title="Cable TV" desc="Subscribe and renew plans" iconColor="text-violet-600" />
           <ServiceTile to="/electricity" tone="bg-tile-orange" icon={Lightbulb} title="Electricity" desc="Buy electricity tokens" iconColor="text-orange-500" />
+          <ServiceTile to="/verify" tone="bg-tile-blue" icon={BadgeCheck} title="Verify NIN" desc="NIN, phone and bio-data lookup" iconColor="text-primary" />
         </div>
 
         <div className="mt-5 overflow-hidden rounded-2xl bg-brand-navy p-5 text-white">
