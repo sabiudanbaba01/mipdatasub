@@ -41,8 +41,8 @@ export async function bingooRequest<T = any>(
 }
 
 /** Strip large/base64 fields before storing or returning to the client. */
-export function slimIdentity(data: Record<string, any> | null | undefined) {
+export function slimIdentity(data: Record<string, any> | null | undefined): Record<string, any> | null {
   if (!data) return null;
-  const { photo, signature, ...rest } = data;
+  const { photo, signature: _signature, ...rest } = data;
   return { ...rest, hasPhoto: !!photo, photo: typeof photo === "string" ? photo : null };
 }
