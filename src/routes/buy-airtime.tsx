@@ -38,7 +38,8 @@ function BuyAirtime() {
     setBusy(true);
     try {
       const res = await buyFn({ data: { network, phone, amount: amt, pin } });
-      toast.success("Airtime purchase successful");
+      if (res.status === "pending") toast.info("Airtime is processing — check your receipt shortly");
+      else toast.success("Airtime purchase successful");
       setPinOpen(false);
       refetch();
       navigate({ to: "/receipt/$id", params: { id: res.txId as string } });
