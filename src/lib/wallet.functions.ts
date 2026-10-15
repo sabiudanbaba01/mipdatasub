@@ -19,10 +19,11 @@ function verifyPinHash(pin: string, stored: string) {
 async function loadProfile(supabase: any, userId: string) {
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, email, phone, wallet_balance, pin_hash")
+    .select("id, full_name, email, phone, wallet_balance, pin_hash, status")
     .eq("id", userId)
     .single();
-  if (error) throw new Error(error.message);
+  if (error) throw new Error("Unable to load your account");
+  if (data.status && data.status !== "active") throw new Error("Your account is suspended. Please contact support.");
   return data;
 }
 
@@ -83,7 +84,10 @@ export const fundWalletDemo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => FundSchema.parse(d))
   .handler(async ({ data, context }) => {
-    const { userId } = context;
+    const { supabase, userId } = context;
+    // No payment gateway is connected yet: only admins may credit wallets directly.
+    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+    if (!isAdmin) throw new Error("Online wallet funding is not available yet. Please contact support to fund your wallet.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: txId, error } = await supabaseAdmin.rpc("wallet_credit", {
       _user: userId,
@@ -180,7 +184,8 @@ export const transferToUser = createServerFn({ method: "POST" })
       _note: data.note ?? "",
     });
     if (error) throw new Error(error.message);
-    return { reference: ref, txId: (ids as any)?.out, recipient: { name: recipient.full_name, email: recipient.email } };
+    const first = (recipient.full_name ?? "").trim().split(/\s+/)[0] || "recipient";
+    return { reference: ref, txId: (ids as any)?.out, recipient: { name: first } };
   });
 
 export const listMyTransactions = createServerFn({ method: "GET" })
