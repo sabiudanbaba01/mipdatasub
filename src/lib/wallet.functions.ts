@@ -112,24 +112,25 @@ export const buyAirtime = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await requirePin(supabase, userId, data.pin);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const ref = `AIR-${Date.now()}`;
-    const { data: txId, error } = await supabaseAdmin.rpc("wallet_debit", {
-      _user: userId,
-      _amount: data.amount,
-      _type: "airtime",
-      _ref: ref,
-      _meta: { network: data.network, phone: data.phone, provider: "pending_vtu" },
-    });
-    if (error) throw new Error(error.message);
-    return { txId, reference: ref };
+    const { vtpassAirtime, vtpassRequestId } = await import("@/lib/vtpass.server");
+    const ref = vtpassRequestId();
+    return await debitAndFulfil(userId, data.amount, "airtime", ref,
+      { network: data.network, phone: data.phone, provider: "vtpass" },
+      () => vtpassAirtime(data.network, data.phone, data.amount, ref));
+  });
+
+export const listDataPlans = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ network: z.enum(["mtn", "airtel", "glo", "9mobile"]) }).parse(d))
+  .handler(async ({ data }) => {
+    const { vtpassDataPlans } = await import("@/lib/vtpass.server");
+    return { plans: await vtpassDataPlans(data.network) };
   });
 
 const DataSchema = z.object({
   network: z.enum(["mtn", "airtel", "glo", "9mobile"]),
   phone: z.string().regex(/^\d{11}$/),
-  plan: z.string().min(1).max(100),
-  amount: z.number().positive().max(100000),
+  variationCode: z.string().min(1).max(100),
   pin: z.string().regex(/^\d{4}$/),
 });
 export const buyData = createServerFn({ method: "POST" })
@@ -138,18 +139,40 @@ export const buyData = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await requirePin(supabase, userId, data.pin);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const ref = `DAT-${Date.now()}`;
-    const { data: txId, error } = await supabaseAdmin.rpc("wallet_debit", {
-      _user: userId,
-      _amount: data.amount,
-      _type: "data",
-      _ref: ref,
-      _meta: { network: data.network, phone: data.phone, plan: data.plan, provider: "pending_vtu" },
-    });
-    if (error) throw new Error(error.message);
-    return { txId, reference: ref };
+    const { vtpassData, vtpassDataPlans, vtpassRequestId } = await import("@/lib/vtpass.server");
+    // Price comes from the provider, never from the browser.
+    const plan = (await vtpassDataPlans(data.network)).find((p) => p.code === data.variationCode);
+    if (!plan || !(plan.amount > 0)) throw new Error("Selected plan is no longer available");
+    const ref = vtpassRequestId();
+    return await debitAndFulfil(userId, plan.amount, "data", ref,
+      { network: data.network, phone: data.phone, plan: plan.name, provider: "vtpass" },
+      () => vtpassData(data.network, data.phone, plan.code, plan.amount, ref));
   });
+
+async function debitAndFulfil(
+  userId: string, amount: number, type: string, ref: string, meta: Record<string, unknown>,
+  call: () => Promise<{ status: "success" | "pending" | "failed"; message: string; raw: any }>,
+) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: txId, error } = await supabaseAdmin.rpc("wallet_debit", {
+    _user: userId, _amount: amount, _type: type, _ref: ref, _meta: meta as any,
+  });
+  if (error) throw new Error(error.message.includes("Insufficient") ? "Insufficient wallet balance" : error.message);
+
+  const result = await call();
+  const providerRef = result.raw?.content?.transactions?.transactionId ?? null;
+  await supabaseAdmin.from("transactions")
+    .update({ status: result.status, meta: { ...meta, provider_ref: providerRef, provider_message: result.message } as any })
+    .eq("id", txId as string);
+
+  if (result.status === "failed") {
+    await supabaseAdmin.rpc("wallet_credit", {
+      _user: userId, _amount: amount, _type: "refund", _ref: `RF-${ref}`, _meta: { original: ref } as any,
+    });
+    throw new Error(`Purchase failed: ${result.message}. Your wallet has been refunded.`);
+  }
+  return { txId, reference: ref, status: result.status };
+}
 
 const TransferSchema = z.object({
   recipient: z.string().min(3).max(200), // email or phone
