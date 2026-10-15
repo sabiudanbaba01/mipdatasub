@@ -75,8 +75,9 @@ export const listUsers = createServerFn({ method: "GET" })
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let q = supabaseAdmin.from("profiles").select("id, full_name, email, phone, status, created_at").order("created_at", { ascending: false }).limit(200);
-    if (data.search) {
-      const s = `%${data.search}%`;
+    const clean = (data.search ?? "").replace(/[^a-zA-Z0-9@._+\- ]/g, "").trim();
+    if (clean) {
+      const s = `"%${clean}%"`;
       q = q.or(`full_name.ilike.${s},email.ilike.${s},phone.ilike.${s}`);
     }
     const { data: profiles, error } = await q;
